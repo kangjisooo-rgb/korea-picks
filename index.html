@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seoul &amp; Busan Picks</title>
+<meta name="description" content="A map of recommended restaurants, film spots, shopping and art in Seoul and Busan, with links to open each place in Naver Map or Google Maps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+/* VOICE everyday travel tool, clean and bright
+   IDEA a pocket city map a friend marked up with coloured pins
+   PICTURE the live street map itself, pins coloured by category
+   COLOUR white ground, near-black ink, red food, blue film, pink shopping, yellow art
+   TYPE Sora for titles, Inter for text
+   LAYOUT title and controls on top, map full width, compact rows grouped by category below */
+:root{--bg:#fff;--ink:#16181d;--mute:#626875;--line:#e6e8ec;--soft:#f5f6f8;
+--food:#e5412d;--film:#2c5be0;--shop:#d6338a;--art:#e9a400}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+header{padding:28px 0 16px}
+h1{font:700 clamp(28px,4.5vw,44px)/1.05 Sora,Inter,sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+.sub{color:var(--mute);margin:0;max-width:60ch}
+.bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:14px 0 16px}
+.seg{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px}
+.seg button{font:600 16px Sora,Inter,sans-serif;border:0;background:none;color:var(--mute);padding:10px 22px;border-radius:999px;cursor:pointer;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;font:500 15px Inter,sans-serif;border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 14px;border-radius:999px;cursor:pointer;min-height:44px}
+.chip i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.chip b{font-weight:500;color:var(--mute)}
+.chip[aria-pressed=false]{opacity:.45}
+.chip[aria-pressed=false] i{background:#c9ccd2}
+button:focus-visible,a:focus-visible{outline:3px solid var(--film);outline-offset:2px}
+#map{height:min(64vh,620px);min-height:380px;border-radius:14px;border:1px solid var(--line);background:#eef0f2}
+.pin{background:none;border:0}
+.pin svg{display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));transition:transform .15s}
+.pin.on svg{transform:scale(1.3) translateY(-4px)}
+.leaflet-popup-content-wrapper{border-radius:12px}
+.leaflet-popup-content{margin:14px 16px;width:260px!important;font:14px/1.5 Inter,sans-serif}
+.pop .tag{display:inline-block;font:600 12px Inter,sans-serif;color:#fff;background:var(--c);padding:2px 9px;border-radius:999px}
+.pop h3{font:700 18px/1.2 Sora,Inter,sans-serif;margin:8px 0 2px}
+.pop .ko{color:var(--mute);margin:0}
+.pop .ko button{font:500 12px Inter,sans-serif;border:1px solid var(--line);background:#fff;border-radius:6px;padding:2px 7px;margin-left:6px;cursor:pointer;color:var(--ink)}
+.pop p{margin:8px 0}
+.pop .try{background:var(--soft);border-radius:8px;padding:7px 10px}
+.pop .btns{display:grid;gap:6px;margin-top:10px}
+.pop .btns a{display:block;text-align:center;font:600 14px Inter,sans-serif;text-decoration:none;border-radius:9px;padding:10px;color:#fff!important}
+.pop .nv{background:#03c75a}
+.pop .gg{background:#1a73e8}
+main{padding:28px 0 48px}
+.grp{margin-bottom:28px}
+.grp h2{display:flex;align-items:center;gap:10px;font:700 22px/1.2 Sora,Inter,sans-serif;margin:0 0 6px}
+.grp h2 i{width:14px;height:14px;border-radius:50%;background:var(--c)}
+.grp h2 span{font:500 15px Inter,sans-serif;color:var(--mute)}
+.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,9em) minmax(0,1fr);gap:4px 18px;align-items:baseline;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;padding:12px 6px;cursor:pointer}
+.row:hover,.row.on{background:var(--soft)}
+.row strong{font-weight:600}
+.row .k{display:block;color:var(--mute);font-size:14px}
+.row .a{color:var(--mute);font-size:14px}
+.row .n{font-size:15px}
+.empty{color:var(--mute);padding:12px 6px;border-top:1px solid var(--line)}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding:18px 0 32px}
+@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr)}.row .a{font-size:13px}.seg button{padding:10px 18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Seoul &amp; Busan Picks</h1>
+<p class="sub">Places worth the trip: where to eat, catch a film, shop and see art. Tap a pin or a row, then open it in Naver Map for directions.</p>
+<div class="bar">
+<div class="seg" role="group" aria-label="City">
+<button id="c-seoul" data-city="seoul" aria-pressed="true">Seoul</button>
+<button id="c-busan" data-city="busan" aria-pressed="false">Busan</button>
+</div>
+<div class="chips" id="chips" role="group" aria-label="Categories"></div>
+</div>
+</header>
+<div id="map" role="region" aria-label="Map"></div>
+<main id="list"></main>
+<footer>Tip: Google Maps can't give walking or transit directions in Korea, so use Naver Map (English mode available) for getting around. The Korean name button copies the name so you can show it to a taxi driver.</footer>
+</div>
+
+<script>
+/* ================================================================
+   PLACES: edit this list to add, change or remove places.
+   city: "seoul" or "busan"
+   cat:  "food", "film", "shop" or "art"
+   name: English name   ko: Korean name (used for Naver Map search)
+   area: neighbourhood  lat/lng: position on the map
+   note: why go        try: what to order / do (optional)
+   ================================================================ */
+const PLACES = [
+// ---------- Seoul: food ----------
+{city:"seoul",cat:"food",name:"Gwangjang Market",ko:"광장시장",area:"Jongno",lat:37.5700,lng:126.9996,note:"Seoul's oldest covered market, packed with food stalls under one roof.",try:"Mung bean pancake (bindaetteok), mayak gimbap, yukhoe (beef tartare)."},
+{city:"seoul",cat:"food",name:"Myeongdong Kyoja",ko:"명동교자 본점",area:"Myeongdong",lat:37.5625,lng:126.9856,note:"Michelin Bib Gourmand noodle house running since 1966. Queues move fast.",try:"Kalguksu (knife-cut noodles in rich broth) and mandu."},
+{city:"seoul",cat:"food",name:"Tosokchon Samgyetang",ko:"토속촌 삼계탕",area:"Seochon, near Gyeongbokgung",lat:37.5779,lng:126.9714,note:"Famous for whole young chicken soup in a hanok-style house.",try:"Samgyetang (ginseng chicken soup). Go early to avoid the line."},
+{city:"seoul",cat:"food",name:"Woo Lae Oak",ko:"우래옥",area:"Euljiro",lat:37.5683,lng:126.9983,note:"Legendary since 1946 for Pyongyang-style cold noodles; Michelin listed.",try:"Mul naengmyeon (cold buckwheat noodles) and bulgogi."},
+{city:"seoul",cat:"food",name:"Hadongkwan",ko:"하동관 명동본점",area:"Myeongdong",lat:37.5636,lng:126.9846,note:"Beef bone soup institution since 1939. Simple menu, deeply comforting.",try:"Gomtang (beef soup) with rice, add kimchi juice like the locals."},
+{city:"seoul",cat:"food",name:"Jinokhwa Halmae Dakhanmari",ko:"진옥화할매원조닭한마리",area:"Dongdaemun",lat:37.5705,lng:127.0065,note:"The original 'one whole chicken' hot pot alley spot, cooked at your table.",try:"Dakhanmari, then add kalguksu noodles to the broth at the end."},
+{city:"seoul",cat:"food",name:"Mongtan",ko:"몽탄",area:"Samgakji, Yongsan",lat:37.5355,lng:126.9726,note:"Hugely popular Korean BBQ known for straw-smoked beef short ribs.",try:"Woo-dae-galbi (big beef short rib). Expect a long wait; go at opening."},
+{city:"seoul",cat:"food",name:"Jinju Jip",ko:"진주집",area:"Yeouido",lat:37.5226,lng:126.9264,note:"Office-worker favourite in a basement food court; Michelin Bib Gourmand.",try:"Kongguksu (chilled soy milk noodles) in summer, kalguksu any time."},
+{city:"seoul",cat:"food",name:"Balwoo Gongyang",ko:"발우공양",area:"Jogyesa Temple, Insadong",lat:37.5737,lng:126.9817,note:"Michelin-starred Buddhist temple cuisine: vegetarian, calm and beautiful.",try:"Set course. Book ahead."},
+{city:"seoul",cat:"food",name:"Mingles",ko:"밍글스",area:"Cheongdam",lat:37.5257,lng:127.0461,note:"Three Michelin stars; modern Korean fine dining built on jang (fermented sauces).",try:"Tasting menu. Reserve weeks in advance."},
+{city:"seoul",cat:"food",name:"Jungsik",ko:"정식당",area:"Cheongdam",lat:37.5254,lng:127.0410,note:"The restaurant that put 'New Korean' cuisine on the world map; two Michelin stars.",try:"Tasting menu. Reserve ahead."},
+{city:"seoul",cat:"food",name:"Noryangjin Fish Market",ko:"노량진수산시장",area:"Dongjak",lat:37.5131,lng:126.9406,note:"Pick live seafood downstairs, then have it prepared at a restaurant upstairs.",try:"Hoe (sliced raw fish), king crab, spicy fish stew (maeuntang)."},
+{city:"seoul",cat:"food",name:"Euljiro Nogari Alley",ko:"을지로 노가리골목",area:"Euljiro",lat:37.5662,lng:126.9920,note:"Plastic stools spill onto the street after work: cheap beer and dried fish.",try:"Nogari (dried pollock) with draft beer, weekday evenings."},
+{city:"seoul",cat:"food",name:"Tongin Market",ko:"통인시장",area:"Seochon",lat:37.5806,lng:126.9699,note:"Buy old-style coins and fill a lunch tray from different stalls.",try:"Gireum tteokbokki (oil-fried rice cakes)."},
+{city:"seoul",cat:"food",name:"Mangwon Market",ko:"망원시장",area:"Mangwon, near Hongdae",lat:37.5560,lng:126.9061,note:"Local neighbourhood market with cheap snacks; walk on to the Han River after.",try:"Fried chicken, hotteok, croquettes."},
+{city:"seoul",cat:"food",name:"London Bagel Museum Anguk",ko:"런던베이글뮤지엄 안국점",area:"Anguk",lat:37.5790,lng:126.9861,note:"The bagel bakery that kicked off Seoul's cafe queue culture.",try:"Potato cheese bagel, brick lane bagel. Go before 9 am."},
+{city:"seoul",cat:"food",name:"Onion Anguk",ko:"어니언 안국",area:"Anguk",lat:37.5781,lng:126.9877,note:"Bakery cafe in a restored hanok with floor seating around a courtyard.",try:"Pandoro and a coffee in the courtyard."},
+// ---------- Seoul: film ----------
+{city:"seoul",cat:"film",name:"Korean Film Archive & Museum",ko:"한국영상자료원",area:"Sangam, Mapo",lat:37.5786,lng:126.8913,note:"Free museum of Korean cinema history plus a cinematheque showing classics.",try:"Check the Cinematheque KOFA schedule; many screenings are free."},
+{city:"seoul",cat:"film",name:"CGV Yongsan I'Park Mall",ko:"CGV 용산아이파크몰",area:"Yongsan",lat:37.5292,lng:126.9649,note:"One of the world's largest IMAX screens. Foreign films play in original language.",try:"IMAX or 4DX for a blockbuster."},
+{city:"seoul",cat:"film",name:"Lotte Cinema World Tower",ko:"롯데시네마 월드타워",area:"Jamsil",lat:37.5131,lng:127.1040,note:"Home of the giant 'Super Plex G' screen, in the base of Korea's tallest tower.",try:"Combine with Seoul Sky observatory upstairs."},
+{city:"seoul",cat:"film",name:"Parasite Stairs",ko:"자하문로 기생충 계단",area:"Buam-dong, Jongno",lat:37.5867,lng:126.9676,note:"The steep stairway from Bong Joon-ho's 'Parasite' where the family runs home in the rain.",try:"Pair with a walk through Buam-dong's cafes."},
+// ---------- Seoul: shopping ----------
+{city:"seoul",cat:"shop",name:"Seongsu-dong",ko:"성수동",area:"Seongdong",lat:37.5445,lng:127.0560,note:"Old factories turned into concept stores, pop-ups and cafes: Seoul's Brooklyn.",try:"Pop-up stores change weekly; walk around Yeonmujang-gil."},
+{city:"seoul",cat:"shop",name:"Myeongdong",ko:"명동",area:"Jung",lat:37.5636,lng:126.9850,note:"Dense shopping streets for Korean skincare and cosmetics, plus street food at night.",try:"Olive Young, Innisfree; street food stalls after 5 pm."},
+{city:"seoul",cat:"shop",name:"The Hyundai Seoul",ko:"더현대 서울",area:"Yeouido",lat:37.5259,lng:126.9284,note:"Department store with an indoor garden and the trendiest Korean brands and pop-ups.",try:"Basement food hall and the young designer floor."},
+{city:"seoul",cat:"shop",name:"Starfield COEX & Library",ko:"스타필드 코엑스몰",area:"Gangnam",lat:37.5100,lng:127.0598,note:"Huge underground mall with the photogenic Starfield Library bookshelves.",try:"Starfield Library, then the SM Town store."},
+{city:"seoul",cat:"shop",name:"Hongdae",ko:"홍대",area:"Mapo",lat:37.5563,lng:126.9236,note:"Student district for indie fashion, vintage, record shops and buskers.",try:"Weekend free market and street performances in the evening."},
+{city:"seoul",cat:"shop",name:"Ikseon-dong Hanok Alleys",ko:"익선동 한옥거리",area:"Jongno",lat:37.5742,lng:126.9897,note:"Narrow lanes of 1920s hanok houses turned into small shops and cafes.",try:"Wander, then cross to Gwangjang Market for dinner."},
+{city:"seoul",cat:"shop",name:"Haus Nowhere (Gentle Monster)",ko:"하우스 노웨어 서울",area:"Sinsa / Dosan",lat:37.5245,lng:127.0387,note:"Gentle Monster's art-installation flagship; sunglasses, Tamburins perfume, Nudake desserts.",try:"Nudake dessert cafe on the ground floor."},
+{city:"seoul",cat:"shop",name:"Dongdaemun Design Plaza",ko:"동대문디자인플라자",area:"Dongdaemun",lat:37.5665,lng:127.0092,note:"Zaha Hadid's silver landmark, with design shops and the fashion malls around it.",try:"Go at night when the building and LED rose garden light up."},
+// ---------- Seoul: art ----------
+{city:"seoul",cat:"art",name:"Leeum Museum of Art",ko:"리움미술관",area:"Hannam",lat:37.5383,lng:126.9990,note:"Samsung's museum: Korean treasures plus Rothko, Koons and Louise Bourgeois.",try:"Book a free ticket online in advance."},
+{city:"seoul",cat:"art",name:"MMCA Seoul",ko:"국립현대미술관 서울",area:"Samcheong-dong",lat:37.5786,lng:126.9802,note:"National Museum of Modern and Contemporary Art, next to Gyeongbokgung Palace.",try:"Combine with nearby galleries on Samcheong-ro."},
+{city:"seoul",cat:"art",name:"National Museum of Korea",ko:"국립중앙박물관",area:"Yongsan",lat:37.5240,lng:126.9803,note:"Free, enormous and excellent. The 'Room of Quiet Contemplation' is unmissable.",try:"Pensive Bodhisattva room, then the museum shop."},
+{city:"seoul",cat:"art",name:"Amorepacific Museum of Art",ko:"아모레퍼시픽미술관",area:"Yongsan",lat:37.5288,lng:126.9685,note:"In a David Chipperfield building; strong contemporary shows.",try:"Check current exhibition before going."},
+{city:"seoul",cat:"art",name:"Kukje Gallery",ko:"국제갤러리",area:"Samcheong-dong",lat:37.5806,lng:126.9808,note:"Top contemporary gallery; free to enter. Look for Anish Kapoor and Korean masters.",try:"Gallery Hyundai is a two-minute walk away."},
+{city:"seoul",cat:"art",name:"Seoul Museum of Art",ko:"서울시립미술관",area:"Jung, near Deoksugung",lat:37.5641,lng:126.9737,note:"City art museum in a 1920s court building; mostly free exhibitions.",try:"Walk the Deoksugung stone-wall road on the way."},
+// ---------- Busan: food ----------
+{city:"busan",cat:"food",name:"Jagalchi Fish Market",ko:"자갈치시장",area:"Nampo",lat:35.0967,lng:129.0306,note:"Korea's biggest seafood market, right on the harbour.",try:"Choose fish on the ground floor, eat it raw or grilled upstairs."},
+{city:"busan",cat:"food",name:"Ssangdungi Dwaeji Gukbap",ko:"쌍둥이돼지국밥",area:"Daeyeon",lat:35.1360,lng:129.0907,note:"Busan's signature pork and rice soup; this is one of the most loved spots.",try:"Suyuk baekban (sliced pork with soup) or classic gukbap."},
+{city:"busan",cat:"food",name:"Choryang Milmyeon",ko:"초량밀면",area:"Choryang, near Busan Station",lat:35.1172,lng:129.0388,note:"Busan-style cold wheat noodles, perfect right after arriving by KTX.",try:"Mul milmyeon (in icy broth) or bibim milmyeon (spicy)."},
+{city:"busan",cat:"food",name:"Halmae Gaya Milmyeon",ko:"할매가야밀면",area:"Nampo",lat:35.0984,lng:129.0302,note:"Long-running milmyeon shop in the Nampo market area.",try:"Milmyeon and dumplings."},
+{city:"busan",cat:"food",name:"Bupyeong Kkangtong Night Market",ko:"부평깡통시장",area:"Nampo",lat:35.1013,lng:129.0262,note:"Korea's first permanent night market: dozens of street food stalls.",try:"Eomuk (fish cakes), yubu jumeoni, Korean-style fried snacks."},
+{city:"busan",cat:"food",name:"Samjin Eomuk Yeongdo",ko:"삼진어묵 영도본점",area:"Yeongdo",lat:35.0889,lng:129.0425,note:"Flagship of Busan's oldest fish cake maker (since 1953), like a fish cake bakery.",try:"Eomuk croquette and the live-made fish cakes."},
+{city:"busan",cat:"food",name:"Geumsu Bokguk",ko:"금수복국 해운대본점",area:"Haeundae",lat:35.1608,lng:129.1588,note:"Pufferfish soup specialist; the perfect hangover breakfast by the beach.",try:"Bokguk (clear pufferfish soup)."},
+{city:"busan",cat:"food",name:"Haeundae Market",ko:"해운대시장",area:"Haeundae",lat:35.1626,lng:129.1612,note:"Short market street near the beach with tteokbokki and seafood stalls.",try:"Tteokbokki, eomuk, and grilled eel."},
+{city:"busan",cat:"food",name:"Millak Raw Fish Center",ko:"민락어민활어직판장",area:"Gwangalli",lat:35.1544,lng:129.1325,note:"Buy fresh fish downstairs, eat upstairs with a view of Gwangan Bridge.",try:"Go at sunset; the bridge lights up at night."},
+// ---------- Busan: film ----------
+{city:"busan",cat:"film",name:"Busan Cinema Center",ko:"영화의전당",area:"Centum City",lat:35.1712,lng:129.1271,note:"Home of the Busan International Film Festival, under a giant LED roof.",try:"Arthouse screenings year-round; BIFF runs in early October."},
+{city:"busan",cat:"film",name:"BIFF Square",ko:"BIFF 광장",area:"Nampo",lat:35.0988,lng:129.0272,note:"Where the film festival began; stars' handprints in the pavement.",try:"Ssiat hotteok (seed-filled pancake) from the street stalls."},
+{city:"busan",cat:"film",name:"Busan Film Experience Museum",ko:"부산영화체험박물관",area:"Jung",lat:35.1012,lng:129.0337,note:"Hands-on museum where you can step into film sets and try dubbing.",try:"Good with kids or on a rainy day."},
+// ---------- Busan: shopping ----------
+{city:"busan",cat:"shop",name:"Shinsegae Centum City",ko:"신세계 센텀시티",area:"Centum City",lat:35.1690,lng:129.1296,note:"Guinness-certified world's largest department store, with a spa inside.",try:"Spa Land (Korean jjimjilbang) after shopping."},
+{city:"busan",cat:"shop",name:"Gukje Market",ko:"국제시장",area:"Nampo",lat:35.1016,lng:129.0287,note:"Sprawling traditional market from the Korean War era; everything for sale.",try:"Combine with Bupyeong night market next door."},
+{city:"busan",cat:"shop",name:"Jeonpo Cafe Street",ko:"전포카페거리",area:"Seomyeon",lat:35.1558,lng:129.0646,note:"Former tool-shop streets now full of indie cafes and small boutiques.",try:"Explore side streets, then Seomyeon underground shopping."},
+{city:"busan",cat:"shop",name:"Seomyeon",ko:"서면",area:"Busanjin",lat:35.1578,lng:129.0592,note:"Busan's downtown: underground shopping arcade, fashion streets and nightlife.",try:"Seomyeon underground shopping center and Dwaeji Gukbap Alley."},
+// ---------- Busan: art ----------
+{city:"busan",cat:"art",name:"Gamcheon Culture Village",ko:"감천문화마을",area:"Saha",lat:35.0975,lng:129.0106,note:"Hillside village of pastel houses filled with murals and small art spaces.",try:"Buy the stamp map at the info centre and follow the art trail."},
+{city:"busan",cat:"art",name:"F1963",ko:"F1963",area:"Mangmi-dong, Suyeong",lat:35.1750,lng:129.1148,note:"Former wire factory turned culture complex: Kukje Gallery Busan, bookstore, bamboo garden.",try:"Kukje Gallery Busan, then Terarosa coffee inside."},
+{city:"busan",cat:"art",name:"Busan Museum of Art",ko:"부산시립미술관",area:"Centum City",lat:35.1666,lng:129.1371,note:"City art museum with the Lee Ufan Space annex. Free entry.",try:"Lee Ufan Space next door."},
+{city:"busan",cat:"art",name:"Huinnyeoul Culture Village",ko:"흰여울문화마을",area:"Yeongdo",lat:35.0784,lng:129.0445,note:"White cliffside village over the sea, with cafes and coastal walking paths.",try:"Walk the coastal tunnel path below the village."},
+{city:"busan",cat:"art",name:"Museum of Contemporary Art Busan",ko:"부산현대미술관",area:"Eulsukdo",lat:35.1086,lng:128.9420,note:"Contemporary and media art museum on an island in the Nakdong River estuary.",try:"Free; combine with the Eulsukdo bird sanctuary."}
+];
+
+const CATS = {
+  food:{label:"Food",c:"var(--food)",hex:"#e5412d"},
+  film:{label:"Film",c:"var(--film)",hex:"#2c5be0"},
+  shop:{label:"Shopping",c:"var(--shop)",hex:"#d6338a"},
+  art:{label:"Art exhibitions",c:"var(--art)",hex:"#e9a400"}
+};
+const CITIES = {seoul:{center:[37.552,126.988],zoom:12,ko:"서울"},busan:{center:[35.135,129.07],zoom:12,ko:"부산"}};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+PLACES.forEach((p,i) => p.id = i);
+const state = {city: location.hash === "#busan" ? "busan" : "seoul", cats: new Set(Object.keys(CATS)), active: null};
+
+const map = L.map("map", {scrollWheelZoom: false, zoomControl: true}).setView(CITIES[state.city].center, CITIES[state.city].zoom);
+L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+  maxZoom: 19, subdomains: "abcd",
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+}).addTo(map);
+map.on("click", () => map.scrollWheelZoom.enable());
+
+const pinSvg = hex => `<svg width="30" height="40" viewBox="0 0 30 40"><path d="M15 1C7.3 1 1 7.2 1 14.8 1 25.5 15 39 15 39s14-13.5 14-24.2C29 7.2 22.7 1 15 1z" fill="${hex}" stroke="#fff" stroke-width="2"/><circle cx="15" cy="15" r="5" fill="#fff"/></svg>`;
+const icon = (cat, on) => L.divIcon({className: "pin" + (on ? " on" : ""), html: pinSvg(CATS[cat].hex), iconSize: [30,40], iconAnchor: [15,39], popupAnchor: [0,-36]});
+
+const naver = p => "https://map.naver.com/p/search/" + encodeURIComponent(p.ko);
+const google = p => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(p.ko + " " + CITIES[p.city].ko);
+
+const popupHtml = p => `<div class="pop" style="--c:${CATS[p.cat].c}">
+<span class="tag">${esc(CATS[p.cat].label)}</span>
+<h3>${esc(p.name)}</h3>
+<p class="ko">${esc(p.ko)}<button type="button" data-copy="${esc(p.ko)}">Copy Korean name</button></p>
+<p>${esc(p.area)}. ${esc(p.note)}</p>
+${p.try ? `<p class="try"><strong>Try:</strong> ${esc(p.try)}</p>` : ""}
+<div class="btns"><a class="nv" href="${naver(p)}" target="_blank" rel="noopener">Open in Naver Map</a><a class="gg" href="${google(p)}" target="_blank" rel="noopener">Open in Google Maps</a></div></div>`;
+
+const markers = {};
+PLACES.forEach(p => {
+  const m = L.marker([p.lat, p.lng], {icon: icon(p.cat), title: p.name, riseOnHover: true});
+  m.bindPopup(popupHtml(p), {maxWidth: 290, autoPanPadding: [20, 20]});
+  m.on("popupopen", () => setActive(p.id));
+  m.on("popupclose", () => { if (state.active === p.id) setActive(null); });
+  markers[p.id] = m;
+});
+
+function setActive(id) {
+  if (state.active !== null && markers[state.active]) markers[state.active].setIcon(icon(PLACES[state.active].cat));
+  state.active = id;
+  if (id !== null) markers[id].setIcon(icon(PLACES[id].cat, true));
+  document.querySelectorAll(".row").forEach(r => r.classList.toggle("on", +r.dataset.id === id));
+}
+
+const visible = () => PLACES.filter(p => p.city === state.city && state.cats.has(p.cat));
+
+function renderChips() {
+  const inCity = PLACES.filter(p => p.city === state.city);
+  document.getElementById("chips").innerHTML = Object.entries(CATS).map(([k, c]) =>
+    `<button class="chip" data-cat="${k}" aria-pressed="${state.cats.has(k)}" style="--c:${c.c}"><i></i>${esc(c.label)} <b>${inCity.filter(p => p.cat === k).length}</b></button>`).join("");
+}
+
+function renderList() {
+  const v = visible();
+  document.getElementById("list").innerHTML = Object.entries(CATS).filter(([k]) => state.cats.has(k)).map(([k, c]) => {
+    const rows = v.filter(p => p.cat === k);
+    return `<section class="grp" style="--c:${c.c}"><h2><i></i>${esc(c.label)} <span>${rows.length} in ${state.city === "seoul" ? "Seoul" : "Busan"}</span></h2>` +
+      (rows.length ? rows.map(p => `<button class="row" data-id="${p.id}"><span><strong>${esc(p.name)}</strong><span class="k">${esc(p.ko)}</span></span><span class="a">${esc(p.area)}</span><span class="n">${esc(p.note)}</span></button>`).join("")
+        : `<div class="empty">No places yet.</div>`) + `</section>`;
+  }).join("") || `<div class="empty">Pick a category above to see places.</div>`;
+}
+
+function renderMap(fit) {
+  map.closePopup();
+  const ids = new Set(visible().map(p => p.id));
+  PLACES.forEach(p => { const m = markers[p.id]; ids.has(p.id) ? m.addTo(map) : m.remove(); });
+  if (fit) map.fitBounds(L.latLngBounds(PLACES.filter(p => p.city === state.city).map(p => [p.lat, p.lng])), {padding: [36, 36], maxZoom: 14});
+}
+
+function render(fit) {
+  document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.city === state.city));
+  renderChips(); renderList(); renderMap(fit);
+}
+
+document.querySelector(".seg").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || b.dataset.city === state.city) return;
+  state.city = b.dataset.city; history.replaceState(null, "", "#" + state.city); render(true);
+});
+document.getElementById("chips").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  const k = b.dataset.cat; state.cats.has(k) ? state.cats.delete(k) : state.cats.add(k); render(false);
+});
+document.getElementById("list").addEventListener("click", e => {
+  const r = e.target.closest(".row"); if (!r) return;
+  const p = PLACES[+r.dataset.id];
+  document.getElementById("map").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
+  map.flyTo([p.lat, p.lng], 15, {duration: .8});
+  map.once("moveend", () => markers[p.id].openPopup());
+});
+document.getElementById("map").addEventListener("click", e => {
+  const b = e.target.closest("[data-copy]"); if (!b) return;
+  navigator.clipboard?.writeText(b.dataset.copy).then(() => { b.textContent = "Copied"; }, () => { b.textContent = "Copy failed"; });
+});
+addEventListener("hashchange", () => { const c = location.hash === "#busan" ? "busan" : "seoul"; if (c !== state.city) { state.city = c; render(true); } });
+
+render(true);
+}
+</script>
+</body>
+</html>
