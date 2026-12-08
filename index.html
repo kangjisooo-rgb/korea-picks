@@ -153,24 +153,6 @@ function buildMarkers() {
   });
 }
 
-// Minimal CSV parser (handles quotes, commas and line breaks inside quotes)
-function parseCsv(text) {
-  const rows = []; let row = [], cell = "", q = false;
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    if (q) {
-      if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
-      else cell += ch;
-    } else if (ch === '"') q = true;
-    else if (ch === ",") { row.push(cell); cell = ""; }
-    else if (ch === "\n" || ch === "\r") {
-      if (ch === "\r" && text[i + 1] === "\n") i++;
-      row.push(cell); rows.push(row); row = []; cell = "";
-    } else cell += ch;
-  }
-  if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
-  return rows;
-}
 const CAT_ALIASES = {food:"food",restaurant:"food",film:"film",movie:"film",shop:"shop",shopping:"shop",art:"art",arts:"art","art exhibitions":"art"};
 // Coordinates: accepts 37.5665, 37,5665 (German decimal comma) and numbers mangled
 // by a non-English Sheet locale such as 375.665 or 1.269.780 (Korea: lat 33-39, lng 124-132).
@@ -185,9 +167,14 @@ function coord(v, intDigits, min, max) {
 async function loadSheet() {
   if (!SHEET_ID) return;
   try {
-    const res = await fetch(`https://docs.google.com/spreadsheets/d/${encodeURIComponent(SHEET_ID)}/gviz/tq?tqx=out:csv&cachebust=${Date.now()}`);
+    // gviz JSON gives raw cell values (CSV export rounds numbers to the sheet's display format)
+    const res = await fetch(`https://docs.google.com/spreadsheets/d/${encodeURIComponent(SHEET_ID)}/gviz/tq?tqx=out:json&headers=1&cachebust=${Date.now()}`);
     if (!res.ok) throw new Error(res.status);
-    const [head, ...rows] = parseCsv(await res.text());
+    const txt = await res.text();
+    const data = JSON.parse(txt.slice(txt.indexOf("(") + 1, txt.lastIndexOf(")")));
+    if (data.status === "error") throw new Error("sheet error");
+    const head = data.table.cols.map(c => String(c.label || ""));
+    const rows = data.table.rows.map(r => (r.c || []).map(cell => cell == null || cell.v == null ? "" : String(cell.v)));
     const col = name => head.findIndex(h => h.trim().toLowerCase() === name);
     const c = {city: col("city"), cat: col("category"), name: col("name"), ko: col("korean_name"), area: col("area"), lat: col("lat"), lng: col("lng"), note: col("note"), try: col("try")};
     const get = (r, k) => c[k] >= 0 ? (r[c[k]] ?? "").trim() : "";
