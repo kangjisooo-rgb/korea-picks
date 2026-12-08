@@ -93,7 +93,12 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding
    name: English name   ko: Korean name (used for Naver Map search)
    area: neighbourhood  lat/lng: position on the map
    note: why go        try: what to order / do (optional)
+   If SHEET_ID below is set, the site reads places from that Google
+   Sheet instead, and this list is only a backup if the Sheet can't load.
    ================================================================ */
+// Google Sheet with columns: city, category, name, korean_name, area, lat, lng, note, try
+// The Sheet must be shared as "Anyone with the link can view".
+const SHEET_ID = "";
 const PLACES = [
 // ---------- Seoul: food ----------
 {city:"seoul",cat:"food",name:"Gwangjang Market",ko:"광장시장",area:"Jongno",lat:37.5700,lng:126.9996,note:"Seoul's oldest covered market, packed with food stalls under one roof.",try:"Mung bean pancake (bindaetteok), mayak gimbap, yukhoe (beef tartare)."},
@@ -171,7 +176,6 @@ const CITIES = {seoul:{center:[37.552,126.988],zoom:12,ko:"서울"},busan:{cente
 <script>
 {
 const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-PLACES.forEach((p,i) => p.id = i);
 const state = {city: location.hash === "#busan" ? "busan" : "seoul", cats: new Set(Object.keys(CATS)), active: null};
 
 const map = L.map("map", {scrollWheelZoom: false, zoomControl: true}).setView(CITIES[state.city].center, CITIES[state.city].zoom);
@@ -196,13 +200,58 @@ ${p.try ? `<p class="try"><strong>Try:</strong> ${esc(p.try)}</p>` : ""}
 <div class="btns"><a class="nv" href="${naver(p)}" target="_blank" rel="noopener">Open in Naver Map</a><a class="gg" href="${google(p)}" target="_blank" rel="noopener">Open in Google Maps</a></div></div>`;
 
 const markers = {};
-PLACES.forEach(p => {
-  const m = L.marker([p.lat, p.lng], {icon: icon(p.cat), title: p.name, riseOnHover: true});
-  m.bindPopup(popupHtml(p), {maxWidth: 290, autoPanPadding: [20, 20]});
-  m.on("popupopen", () => setActive(p.id));
-  m.on("popupclose", () => { if (state.active === p.id) setActive(null); });
-  markers[p.id] = m;
-});
+function buildMarkers() {
+  Object.values(markers).forEach(m => m.remove());
+  for (const k in markers) delete markers[k];
+  PLACES.forEach((p, i) => {
+    p.id = i;
+    const m = L.marker([p.lat, p.lng], {icon: icon(p.cat), title: p.name, riseOnHover: true});
+    m.bindPopup(popupHtml(p), {maxWidth: 290, autoPanPadding: [20, 20]});
+    m.on("popupopen", () => setActive(p.id));
+    m.on("popupclose", () => { if (state.active === p.id) setActive(null); });
+    markers[p.id] = m;
+  });
+}
+
+// Minimal CSV parser (handles quotes, commas and line breaks inside quotes)
+function parseCsv(text) {
+  const rows = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) {
+      if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+      else cell += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === ",") { row.push(cell); cell = ""; }
+    else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      row.push(cell); rows.push(row); row = []; cell = "";
+    } else cell += ch;
+  }
+  if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+const CAT_ALIASES = {food:"food",restaurant:"food",film:"film",movie:"film",shop:"shop",shopping:"shop",art:"art",arts:"art","art exhibitions":"art"};
+const num = v => parseFloat(String(v).trim().replace(",", "."));
+async function loadSheet() {
+  if (!SHEET_ID) return;
+  try {
+    const res = await fetch(`https://docs.google.com/spreadsheets/d/${encodeURIComponent(SHEET_ID)}/gviz/tq?tqx=out:csv&cachebust=${Date.now()}`);
+    if (!res.ok) throw new Error(res.status);
+    const [head, ...rows] = parseCsv(await res.text());
+    const col = name => head.findIndex(h => h.trim().toLowerCase() === name);
+    const c = {city: col("city"), cat: col("category"), name: col("name"), ko: col("korean_name"), area: col("area"), lat: col("lat"), lng: col("lng"), note: col("note"), try: col("try")};
+    const get = (r, k) => c[k] >= 0 ? (r[c[k]] ?? "").trim() : "";
+    const list = rows.map(r => ({
+      city: get(r, "city").toLowerCase(), cat: CAT_ALIASES[get(r, "cat").toLowerCase()],
+      name: get(r, "name"), ko: get(r, "ko") || get(r, "name"), area: get(r, "area"),
+      lat: num(get(r, "lat")), lng: num(get(r, "lng")), note: get(r, "note"), try: get(r, "try")
+    })).filter(p => CITIES[p.city] && p.cat && p.name && isFinite(p.lat) && isFinite(p.lng));
+    if (!list.length) throw new Error("no valid rows");
+    PLACES.splice(0, PLACES.length, ...list);
+    buildMarkers(); render(true);
+  } catch (err) { console.warn("Google Sheet could not be loaded, showing built-in list.", err); }
+}
 
 function setActive(id) {
   if (state.active !== null && markers[state.active]) markers[state.active].setIcon(icon(PLACES[state.active].cat));
@@ -262,7 +311,9 @@ document.getElementById("map").addEventListener("click", e => {
 });
 addEventListener("hashchange", () => { const c = location.hash === "#busan" ? "busan" : "seoul"; if (c !== state.city) { state.city = c; render(true); } });
 
+buildMarkers();
 render(true);
+loadSheet();
 }
 </script>
 </body>
