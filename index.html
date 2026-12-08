@@ -100,68 +100,8 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding
 // The Sheet must be shared as "Anyone with the link can view".
 const SHEET_ID = "1sRSeOhvw2JxcG-W54Y8DS539Ua86Di69TDNIdsyt1fM";
 const PLACES = [
-// ---------- Seoul: food ----------
-{city:"seoul",cat:"food",name:"Gwangjang Market",ko:"광장시장",area:"Jongno",lat:37.5700,lng:126.9996,note:"Seoul's oldest covered market, packed with food stalls under one roof.",try:"Mung bean pancake (bindaetteok), mayak gimbap, yukhoe (beef tartare)."},
-{city:"seoul",cat:"food",name:"Myeongdong Kyoja",ko:"명동교자 본점",area:"Myeongdong",lat:37.5625,lng:126.9856,note:"Michelin Bib Gourmand noodle house running since 1966. Queues move fast.",try:"Kalguksu (knife-cut noodles in rich broth) and mandu."},
-{city:"seoul",cat:"food",name:"Tosokchon Samgyetang",ko:"토속촌 삼계탕",area:"Seochon, near Gyeongbokgung",lat:37.5779,lng:126.9714,note:"Famous for whole young chicken soup in a hanok-style house.",try:"Samgyetang (ginseng chicken soup). Go early to avoid the line."},
-{city:"seoul",cat:"food",name:"Woo Lae Oak",ko:"우래옥",area:"Euljiro",lat:37.5683,lng:126.9983,note:"Legendary since 1946 for Pyongyang-style cold noodles; Michelin listed.",try:"Mul naengmyeon (cold buckwheat noodles) and bulgogi."},
-{city:"seoul",cat:"food",name:"Hadongkwan",ko:"하동관 명동본점",area:"Myeongdong",lat:37.5636,lng:126.9846,note:"Beef bone soup institution since 1939. Simple menu, deeply comforting.",try:"Gomtang (beef soup) with rice, add kimchi juice like the locals."},
-{city:"seoul",cat:"food",name:"Jinokhwa Halmae Dakhanmari",ko:"진옥화할매원조닭한마리",area:"Dongdaemun",lat:37.5705,lng:127.0065,note:"The original 'one whole chicken' hot pot alley spot, cooked at your table.",try:"Dakhanmari, then add kalguksu noodles to the broth at the end."},
-{city:"seoul",cat:"food",name:"Mongtan",ko:"몽탄",area:"Samgakji, Yongsan",lat:37.5355,lng:126.9726,note:"Hugely popular Korean BBQ known for straw-smoked beef short ribs.",try:"Woo-dae-galbi (big beef short rib). Expect a long wait; go at opening."},
-{city:"seoul",cat:"food",name:"Jinju Jip",ko:"진주집",area:"Yeouido",lat:37.5226,lng:126.9264,note:"Office-worker favourite in a basement food court; Michelin Bib Gourmand.",try:"Kongguksu (chilled soy milk noodles) in summer, kalguksu any time."},
-{city:"seoul",cat:"food",name:"Balwoo Gongyang",ko:"발우공양",area:"Jogyesa Temple, Insadong",lat:37.5737,lng:126.9817,note:"Michelin-starred Buddhist temple cuisine: vegetarian, calm and beautiful.",try:"Set course. Book ahead."},
-{city:"seoul",cat:"food",name:"Mingles",ko:"밍글스",area:"Cheongdam",lat:37.5257,lng:127.0461,note:"Three Michelin stars; modern Korean fine dining built on jang (fermented sauces).",try:"Tasting menu. Reserve weeks in advance."},
-{city:"seoul",cat:"food",name:"Jungsik",ko:"정식당",area:"Cheongdam",lat:37.5254,lng:127.0410,note:"The restaurant that put 'New Korean' cuisine on the world map; two Michelin stars.",try:"Tasting menu. Reserve ahead."},
-{city:"seoul",cat:"food",name:"Noryangjin Fish Market",ko:"노량진수산시장",area:"Dongjak",lat:37.5131,lng:126.9406,note:"Pick live seafood downstairs, then have it prepared at a restaurant upstairs.",try:"Hoe (sliced raw fish), king crab, spicy fish stew (maeuntang)."},
-{city:"seoul",cat:"food",name:"Euljiro Nogari Alley",ko:"을지로 노가리골목",area:"Euljiro",lat:37.5662,lng:126.9920,note:"Plastic stools spill onto the street after work: cheap beer and dried fish.",try:"Nogari (dried pollock) with draft beer, weekday evenings."},
-{city:"seoul",cat:"food",name:"Tongin Market",ko:"통인시장",area:"Seochon",lat:37.5806,lng:126.9699,note:"Buy old-style coins and fill a lunch tray from different stalls.",try:"Gireum tteokbokki (oil-fried rice cakes)."},
-{city:"seoul",cat:"food",name:"Mangwon Market",ko:"망원시장",area:"Mangwon, near Hongdae",lat:37.5560,lng:126.9061,note:"Local neighbourhood market with cheap snacks; walk on to the Han River after.",try:"Fried chicken, hotteok, croquettes."},
-{city:"seoul",cat:"food",name:"London Bagel Museum Anguk",ko:"런던베이글뮤지엄 안국점",area:"Anguk",lat:37.5790,lng:126.9861,note:"The bagel bakery that kicked off Seoul's cafe queue culture.",try:"Potato cheese bagel, brick lane bagel. Go before 9 am."},
-{city:"seoul",cat:"food",name:"Onion Anguk",ko:"어니언 안국",area:"Anguk",lat:37.5781,lng:126.9877,note:"Bakery cafe in a restored hanok with floor seating around a courtyard.",try:"Pandoro and a coffee in the courtyard."},
-// ---------- Seoul: film ----------
-{city:"seoul",cat:"film",name:"Korean Film Archive & Museum",ko:"한국영상자료원",area:"Sangam, Mapo",lat:37.5786,lng:126.8913,note:"Free museum of Korean cinema history plus a cinematheque showing classics.",try:"Check the Cinematheque KOFA schedule; many screenings are free."},
-{city:"seoul",cat:"film",name:"CGV Yongsan I'Park Mall",ko:"CGV 용산아이파크몰",area:"Yongsan",lat:37.5292,lng:126.9649,note:"One of the world's largest IMAX screens. Foreign films play in original language.",try:"IMAX or 4DX for a blockbuster."},
-{city:"seoul",cat:"film",name:"Lotte Cinema World Tower",ko:"롯데시네마 월드타워",area:"Jamsil",lat:37.5131,lng:127.1040,note:"Home of the giant 'Super Plex G' screen, in the base of Korea's tallest tower.",try:"Combine with Seoul Sky observatory upstairs."},
-{city:"seoul",cat:"film",name:"Parasite Stairs",ko:"자하문로 기생충 계단",area:"Buam-dong, Jongno",lat:37.5867,lng:126.9676,note:"The steep stairway from Bong Joon-ho's 'Parasite' where the family runs home in the rain.",try:"Pair with a walk through Buam-dong's cafes."},
-// ---------- Seoul: shopping ----------
-{city:"seoul",cat:"shop",name:"Seongsu-dong",ko:"성수동",area:"Seongdong",lat:37.5445,lng:127.0560,note:"Old factories turned into concept stores, pop-ups and cafes: Seoul's Brooklyn.",try:"Pop-up stores change weekly; walk around Yeonmujang-gil."},
-{city:"seoul",cat:"shop",name:"Myeongdong",ko:"명동",area:"Jung",lat:37.5636,lng:126.9850,note:"Dense shopping streets for Korean skincare and cosmetics, plus street food at night.",try:"Olive Young, Innisfree; street food stalls after 5 pm."},
-{city:"seoul",cat:"shop",name:"The Hyundai Seoul",ko:"더현대 서울",area:"Yeouido",lat:37.5259,lng:126.9284,note:"Department store with an indoor garden and the trendiest Korean brands and pop-ups.",try:"Basement food hall and the young designer floor."},
-{city:"seoul",cat:"shop",name:"Starfield COEX & Library",ko:"스타필드 코엑스몰",area:"Gangnam",lat:37.5100,lng:127.0598,note:"Huge underground mall with the photogenic Starfield Library bookshelves.",try:"Starfield Library, then the SM Town store."},
-{city:"seoul",cat:"shop",name:"Hongdae",ko:"홍대",area:"Mapo",lat:37.5563,lng:126.9236,note:"Student district for indie fashion, vintage, record shops and buskers.",try:"Weekend free market and street performances in the evening."},
-{city:"seoul",cat:"shop",name:"Ikseon-dong Hanok Alleys",ko:"익선동 한옥거리",area:"Jongno",lat:37.5742,lng:126.9897,note:"Narrow lanes of 1920s hanok houses turned into small shops and cafes.",try:"Wander, then cross to Gwangjang Market for dinner."},
-{city:"seoul",cat:"shop",name:"Haus Nowhere (Gentle Monster)",ko:"하우스 노웨어 서울",area:"Sinsa / Dosan",lat:37.5245,lng:127.0387,note:"Gentle Monster's art-installation flagship; sunglasses, Tamburins perfume, Nudake desserts.",try:"Nudake dessert cafe on the ground floor."},
-{city:"seoul",cat:"shop",name:"Dongdaemun Design Plaza",ko:"동대문디자인플라자",area:"Dongdaemun",lat:37.5665,lng:127.0092,note:"Zaha Hadid's silver landmark, with design shops and the fashion malls around it.",try:"Go at night when the building and LED rose garden light up."},
-// ---------- Seoul: art ----------
-{city:"seoul",cat:"art",name:"Leeum Museum of Art",ko:"리움미술관",area:"Hannam",lat:37.5383,lng:126.9990,note:"Samsung's museum: Korean treasures plus Rothko, Koons and Louise Bourgeois.",try:"Book a free ticket online in advance."},
-{city:"seoul",cat:"art",name:"MMCA Seoul",ko:"국립현대미술관 서울",area:"Samcheong-dong",lat:37.5786,lng:126.9802,note:"National Museum of Modern and Contemporary Art, next to Gyeongbokgung Palace.",try:"Combine with nearby galleries on Samcheong-ro."},
-{city:"seoul",cat:"art",name:"National Museum of Korea",ko:"국립중앙박물관",area:"Yongsan",lat:37.5240,lng:126.9803,note:"Free, enormous and excellent. The 'Room of Quiet Contemplation' is unmissable.",try:"Pensive Bodhisattva room, then the museum shop."},
-{city:"seoul",cat:"art",name:"Seoul Museum of Art",ko:"서울시립미술관",area:"Jung, near Deoksugung",lat:37.5641,lng:126.9737,note:"City art museum in a 1920s court building; mostly free exhibitions.",try:"Walk the Deoksugung stone-wall road on the way."},
-// ---------- Busan: food ----------
-{city:"busan",cat:"food",name:"Jagalchi Fish Market",ko:"자갈치시장",area:"Nampo",lat:35.0967,lng:129.0306,note:"Korea's biggest seafood market, right on the harbour.",try:"Choose fish on the ground floor, eat it raw or grilled upstairs."},
-{city:"busan",cat:"food",name:"Ssangdungi Dwaeji Gukbap",ko:"쌍둥이돼지국밥",area:"Daeyeon",lat:35.1360,lng:129.0907,note:"Busan's signature pork and rice soup; this is one of the most loved spots.",try:"Suyuk baekban (sliced pork with soup) or classic gukbap."},
-{city:"busan",cat:"food",name:"Choryang Milmyeon",ko:"초량밀면",area:"Choryang, near Busan Station",lat:35.1172,lng:129.0388,note:"Busan-style cold wheat noodles, perfect right after arriving by KTX.",try:"Mul milmyeon (in icy broth) or bibim milmyeon (spicy)."},
-{city:"busan",cat:"food",name:"Halmae Gaya Milmyeon",ko:"할매가야밀면",area:"Nampo",lat:35.0984,lng:129.0302,note:"Long-running milmyeon shop in the Nampo market area.",try:"Milmyeon and dumplings."},
-{city:"busan",cat:"food",name:"Bupyeong Kkangtong Night Market",ko:"부평깡통시장",area:"Nampo",lat:35.1013,lng:129.0262,note:"Korea's first permanent night market: dozens of street food stalls.",try:"Eomuk (fish cakes), yubu jumeoni, Korean-style fried snacks."},
-{city:"busan",cat:"food",name:"Samjin Eomuk Yeongdo",ko:"삼진어묵 영도본점",area:"Yeongdo",lat:35.0889,lng:129.0425,note:"Flagship of Busan's oldest fish cake maker (since 1953), like a fish cake bakery.",try:"Eomuk croquette and the live-made fish cakes."},
-{city:"busan",cat:"food",name:"Geumsu Bokguk",ko:"금수복국 해운대본점",area:"Haeundae",lat:35.1608,lng:129.1588,note:"Pufferfish soup specialist; the perfect hangover breakfast by the beach.",try:"Bokguk (clear pufferfish soup)."},
-{city:"busan",cat:"food",name:"Haeundae Market",ko:"해운대시장",area:"Haeundae",lat:35.1626,lng:129.1612,note:"Short market street near the beach with tteokbokki and seafood stalls.",try:"Tteokbokki, eomuk, and grilled eel."},
-{city:"busan",cat:"food",name:"Millak Raw Fish Center",ko:"민락어민활어직판장",area:"Gwangalli",lat:35.1544,lng:129.1325,note:"Buy fresh fish downstairs, eat upstairs with a view of Gwangan Bridge.",try:"Go at sunset; the bridge lights up at night."},
-// ---------- Busan: film ----------
-{city:"busan",cat:"film",name:"Busan Cinema Center",ko:"영화의전당",area:"Centum City",lat:35.1712,lng:129.1271,note:"Home of the Busan International Film Festival, under a giant LED roof.",try:"Arthouse screenings year-round; BIFF runs in early October."},
-{city:"busan",cat:"film",name:"BIFF Square",ko:"BIFF 광장",area:"Nampo",lat:35.0988,lng:129.0272,note:"Where the film festival began; stars' handprints in the pavement.",try:"Ssiat hotteok (seed-filled pancake) from the street stalls."},
-{city:"busan",cat:"film",name:"Busan Film Experience Museum",ko:"부산영화체험박물관",area:"Jung",lat:35.1012,lng:129.0337,note:"Hands-on museum where you can step into film sets and try dubbing.",try:"Good with kids or on a rainy day."},
-// ---------- Busan: shopping ----------
-{city:"busan",cat:"shop",name:"Shinsegae Centum City",ko:"신세계 센텀시티",area:"Centum City",lat:35.1690,lng:129.1296,note:"Guinness-certified world's largest department store, with a spa inside.",try:"Spa Land (Korean jjimjilbang) after shopping."},
-{city:"busan",cat:"shop",name:"Gukje Market",ko:"국제시장",area:"Nampo",lat:35.1016,lng:129.0287,note:"Sprawling traditional market from the Korean War era; everything for sale.",try:"Combine with Bupyeong night market next door."},
-{city:"busan",cat:"shop",name:"Jeonpo Cafe Street",ko:"전포카페거리",area:"Seomyeon",lat:35.1558,lng:129.0646,note:"Former tool-shop streets now full of indie cafes and small boutiques.",try:"Explore side streets, then Seomyeon underground shopping."},
-{city:"busan",cat:"shop",name:"Seomyeon",ko:"서면",area:"Busanjin",lat:35.1578,lng:129.0592,note:"Busan's downtown: underground shopping arcade, fashion streets and nightlife.",try:"Seomyeon underground shopping center and Dwaeji Gukbap Alley."},
-// ---------- Busan: art ----------
-{city:"busan",cat:"art",name:"Gamcheon Culture Village",ko:"감천문화마을",area:"Saha",lat:35.0975,lng:129.0106,note:"Hillside village of pastel houses filled with murals and small art spaces.",try:"Buy the stamp map at the info centre and follow the art trail."},
-{city:"busan",cat:"art",name:"F1963",ko:"F1963",area:"Mangmi-dong, Suyeong",lat:35.1750,lng:129.1148,note:"Former wire factory turned culture complex: Kukje Gallery Busan, bookstore, bamboo garden.",try:"Kukje Gallery Busan, then Terarosa coffee inside."},
-{city:"busan",cat:"art",name:"Busan Museum of Art",ko:"부산시립미술관",area:"Centum City",lat:35.1666,lng:129.1371,note:"City art museum with the Lee Ufan Space annex. Free entry.",try:"Lee Ufan Space next door."},
-{city:"busan",cat:"art",name:"Huinnyeoul Culture Village",ko:"흰여울문화마을",area:"Yeongdo",lat:35.0784,lng:129.0445,note:"White cliffside village over the sea, with cafes and coastal walking paths.",try:"Walk the coastal tunnel path below the village."},
-{city:"busan",cat:"art",name:"Museum of Contemporary Art Busan",ko:"부산현대미술관",area:"Eulsukdo",lat:35.1086,lng:128.9420,note:"Contemporary and media art museum on an island in the Nakdong River estuary.",try:"Free; combine with the Eulsukdo bird sanctuary."}
+// Backup list, used only if the Google Sheet can't be loaded. Example line:
+// {city:"seoul",cat:"food",name:"Gwangjang Market",ko:"광장시장",area:"Jongno",lat:37.5700,lng:126.9996,note:"Why go.",try:"What to order."},
 ];
 
 const CATS = {
@@ -256,7 +196,6 @@ async function loadSheet() {
       name: get(r, "name"), ko: get(r, "ko") || get(r, "name"), area: get(r, "area"),
       lat: coord(get(r, "lat"), 2, 33, 39), lng: coord(get(r, "lng"), 3, 124, 132), note: get(r, "note"), try: get(r, "try")
     })).filter(p => CITIES[p.city] && p.cat && p.name && isFinite(p.lat) && isFinite(p.lng));
-    if (!list.length) throw new Error("no valid rows");
     PLACES.splice(0, PLACES.length, ...list);
     buildMarkers(); render(true);
   } catch (err) { console.warn("Google Sheet could not be loaded, showing built-in list.", err); }
@@ -291,7 +230,10 @@ function renderMap(fit) {
   map.closePopup();
   const ids = new Set(visible().map(p => p.id));
   PLACES.forEach(p => { const m = markers[p.id]; ids.has(p.id) ? m.addTo(map) : m.remove(); });
-  if (fit) map.fitBounds(L.latLngBounds(PLACES.filter(p => p.city === state.city).map(p => [p.lat, p.lng])), {padding: [36, 36], maxZoom: 14});
+  if (fit) {
+    const pts = PLACES.filter(p => p.city === state.city).map(p => [p.lat, p.lng]);
+    pts.length ? map.fitBounds(L.latLngBounds(pts), {padding: [36, 36], maxZoom: 14}) : map.setView(CITIES[state.city].center, CITIES[state.city].zoom);
+  }
 }
 
 function render(fit) {

@@ -12,4 +12,4 @@ Add, change or delete rows there; the site picks up changes on the next page loa
 
 Columns: `city` (seoul / busan), `category` (food / film / shop / art), `name`, `korean_name` (used for the Naver Map search), `area`, `lat`, `lng` (right-click a place in Google Maps to copy coordinates), `note`, `try`.
 
-The Sheet must stay shared as "Anyone with the link can view". If it can't be loaded, the site falls back to the built-in list in `index.html`.
+The Sheet must stay shared as "Anyone with the link can view". If it can't be loaded, the site falls back to the (empty) backup list in `index.html`.
