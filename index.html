@@ -232,7 +232,16 @@ function parseCsv(text) {
   return rows;
 }
 const CAT_ALIASES = {food:"food",restaurant:"food",film:"film",movie:"film",shop:"shop",shopping:"shop",art:"art",arts:"art","art exhibitions":"art"};
-const num = v => parseFloat(String(v).trim().replace(",", "."));
+// Coordinates: accepts 37.5665, 37,5665 (German decimal comma) and numbers mangled
+// by a non-English Sheet locale such as 375.665 or 1.269.780 (Korea: lat 33-39, lng 124-132).
+function coord(v, intDigits, min, max) {
+  const t = String(v).trim();
+  const a = parseFloat(t.replace(",", "."));
+  if (a >= min && a <= max) return a;
+  const d = t.replace(/[^0-9]/g, "");
+  const b = parseFloat(d.slice(0, intDigits) + "." + d.slice(intDigits));
+  return b >= min && b <= max ? b : NaN;
+}
 async function loadSheet() {
   if (!SHEET_ID) return;
   try {
@@ -245,7 +254,7 @@ async function loadSheet() {
     const list = rows.map(r => ({
       city: get(r, "city").toLowerCase(), cat: CAT_ALIASES[get(r, "cat").toLowerCase()],
       name: get(r, "name"), ko: get(r, "ko") || get(r, "name"), area: get(r, "area"),
-      lat: num(get(r, "lat")), lng: num(get(r, "lng")), note: get(r, "note"), try: get(r, "try")
+      lat: coord(get(r, "lat"), 2, 33, 39), lng: coord(get(r, "lng"), 3, 124, 132), note: get(r, "note"), try: get(r, "try")
     })).filter(p => CITIES[p.city] && p.cat && p.name && isFinite(p.lat) && isFinite(p.lng));
     if (!list.length) throw new Error("no valid rows");
     PLACES.splice(0, PLACES.length, ...list);
