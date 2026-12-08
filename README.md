@@ -6,13 +6,10 @@ Live site: https://kangjisooo-rgb.github.io/korea-picks/
 
 ## Adding or editing places
 
-Open `index.html` and find the `PLACES` list near the top of the script. Each place is one line:
+Places come from this Google Sheet: https://docs.google.com/spreadsheets/d/1sRSeOhvw2JxcG-W54Y8DS539Ua86Di69TDNIdsyt1fM/edit
 
-```js
-{city:"seoul",cat:"food",name:"Gwangjang Market",ko:"광장시장",area:"Jongno",lat:37.5700,lng:126.9996,note:"Why go.",try:"What to order."},
-```
+Add, change or delete rows there; the site picks up changes on the next page load (Google can take a few minutes).
 
-- `city`: `seoul` or `busan`
-- `cat`: `food`, `film`, `shop` or `art`
-- `ko`: Korean name, used for the "Open in Naver Map" search
-- `lat` / `lng`: right-click the place in Google Maps to copy its coordinates
+Columns: `city` (seoul / busan), `category` (food / film / shop / art), `name`, `korean_name` (used for the Naver Map search), `area`, `lat`, `lng` (right-click a place in Google Maps to copy coordinates), `note`, `try`.
+
+The Sheet must stay shared as "Anyone with the link can view". If it can't be loaded, the site falls back to the built-in list in `index.html`.
